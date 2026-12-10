@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>İHEUS Asistanı</title>
+<meta name="theme-color" content="#1f4d3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="İHEUS">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: güven veren, sade, banka asistanı gibi net
+   IDEA: sendika bürosunun danışma masası, cebinizde
+   PICTURE: sohbetin kendisi; üstte yeşil başlık şeridi
+   COLOUR and TYPE: orman yeşili zemin, ahşap turuncusu vurgu, Rubik
+   LAYOUT: tek sütun, sabit üst şerit, altta yazma alanı */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ea,#0f1a15);--ink:light-dark(#18221d,#e8efe9);--mute:light-dark(#5d6b63,#9db0a5);--green:#1f4d3a;--green2:light-dark(#2c6a50,#3f8d6b);--wood:#c8813a;--bot:light-dark(#ffffff,#1a2a22);--line:light-dark(#dcd8cc,#26392f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,-apple-system,sans-serif;overflow:hidden}
+button,input,textarea{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{height:100dvh;display:flex;flex-direction:column;max-width:760px;margin:0 auto;background:var(--bg)}
+header{background:var(--green);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 14px;display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;flex:none}
+header h1{margin:0;font-size:19px;font-weight:700;line-height:1.1}
+header p{margin:2px 0 0;font-size:13px;opacity:.85}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7ee2a8;margin-right:6px}
+.reset{margin-left:auto;background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;padding:8px 12px;min-height:40px;font-size:14px;flex:none}
+.demo{background:light-dark(#f6e6d3,#2b2117);color:light-dark(#6b4210,#e8c49b);font-size:13px;padding:6px 16px;text-align:center}
+</style>
+<div class="app">
+<header>
+  <svg class="logo" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#fff" opacity=".12"/><path d="M22 7 33 23H27L35 34H9L17 23H11Z" fill="#c8813a"/><rect x="20" y="33" width="4" height="5" fill="#fff"/></svg>
+  <div><h1>İHEUS Asistanı</h1><p><span class="dot"></span>İşçinin sesi, hakların güvencesi</p></div>
+  <button class="reset" id="reset">Ana menü</button>
+</header>
+<style>
+.install{display:none;background:var(--wood);color:#fff;padding:10px 14px;font-size:14px;align-items:center;gap:10px}
+.install.on{display:flex}.install p{margin:0;flex:1}
+.install button{flex:none;border:0;border-radius:10px;padding:8px 12px;min-height:40px;font-size:14px;background:#fff;color:#5a3510;font-weight:600}
+.install .x{background:transparent;color:#fff;font-weight:400;padding:8px}
+</style>
+<div class="install" id="inst"><p id="instTxt"></p><button id="instBtn" hidden>Yükle</button><button class="x" id="instX" aria-label="Kapat">✕</button></div>
+<div class="demo">Pilot sürüm: bilgiler genel niteliktedir, başvurular bu cihazda saklanır</div>
+
+<style>
+#log{flex:1;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.m{max-width:88%;padding:11px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;animation:in .2s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.b{background:var(--bot);border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
+.u{background:var(--green2);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+.m strong{font-weight:600}
+.typing{color:var(--mute)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;align-self:stretch;margin:-2px 0 4px}
+.opts button{background:transparent;border:1px solid var(--green2);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;text-align:left}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;align-self:stretch;margin:2px 0 6px}
+.menu button{display:flex;align-items:center;gap:10px;text-align:left;background:var(--bot);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:52px;cursor:pointer}
+.menu button:active,.opts button:active{transform:scale(.98)}
+.menu b{flex:none;width:28px;height:28px;border-radius:9px;background:var(--wood);color:#fff;display:grid;place-items:center;font-size:14px}
+.menu span{font-weight:500;font-size:15px}
+.used button{opacity:.45;pointer-events:none}
+</style>
+<div id="log" aria-live="polite"></div>
+
+<style>
+form{display:flex;gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom) + 10px);border-top:1px solid var(--line);background:var(--bg)}
+textarea{flex:1;resize:none;border:1px solid var(--line);background:var(--bot);color:var(--ink);border-radius:22px;padding:11px 16px;font-size:16px;max-height:120px;line-height:1.4}
+textarea:focus,button:focus-visible{outline:2px solid var(--wood);outline-offset:1px}
+.send{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--wood);color:#fff;display:grid;place-items:center;align-self:flex-end}
+</style>
+<form id="f">
+  <textarea id="q" rows="1" placeholder="Sorunuzu yazın…" aria-label="Mesajınız"></textarea>
+  <button class="send" aria-label="Gönder"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 11.5 21 3l-6.5 18-3-7.5z" fill="currentColor"/></svg></button>
+</form>
+</div>
+
+<script>
+{
+const UZMAN='Durumunuza özel değerlendirme için sendika uzmanınıza danışabilir ya da **Sorunumu bildirmek** seçeneğiyle başvuru oluşturabilirsiniz.';
+const GENEL='\n\n_Bu bilgi geneldir. Mevzuat değişebilir, güncelliğini sendika uzmanından teyit edin._';
+// [id, anahtar kelimeler, cevap, önerilen devam soruları]
+const KB=[
+['menu1',['haklarimi ogren','hangi konu','neler sorabilir','haklarim neler'],'Aşağıdaki konularda bilgi verebilirim:\n- Ücret, fazla mesai, ikramiye\n- Yıllık izin ve tatil çalışması\n- Kıdem, ihbar tazminatı ve işe iade\n- İş sağlığı ve güvenliği\n- Mobbing ve ayrımcılık\n- Meslek hastalıkları\n- Sendikal haklar\n- Çevre ve iklim riskleri\nSorunuzu kendi cümlelerinizle yazabilirsiniz.',['Fazla mesai ücretim ödenmiyor','Yıllık izin kaç gün?','Kıdem tazminatı nedir?','Koruyucu ekipman verilmiyor']],
+['tis',['toplu is sozlesme','tis','sozlesmem','ikramiye','bayram ikramiye','zam orani','zam ','zammi','sosyal yardim','yakacak','giyim yardim'],'Toplu iş sözleşmesi (TİS) hakları her iş yerine göre farklıdır. İkramiye gün sayısı, zam oranları ve sosyal yardımlar sizin iş yerinizin sözleşmesinde yazar.\n\nPilot sürümde iş yeri sözleşmeleri henüz sisteme yüklenmedi. Bu bilgileri şu anda:\n- İş yeri sendika temsilcinizden\n- Öz Ağaç-İş Sendikası şubenizden\nöğrenebilirsiniz.\n\nSözleşmeler yüklendiğinde "Benim TİS\'ime göre ikramiyem kaç gün?" gibi sorulara doğrudan cevap verilecek.',['Fazla mesai ücreti nasıl hesaplanır?','Yıllık izin kaç gün?','Sendikal haklarım neler?']],
+['mesai',['fazla mesai','mesai ucret','fazla calisma','mesai odenmi','mesaimi','ek mesai','270 saat'],'Haftalık 45 saati aşan çalışma **fazla çalışmadır**. Her bir saat için normal saat ücretinin **%50 fazlası** ödenir. İsterseniz ücret yerine her saat için 1 saat 30 dakika serbest zaman kullanabilirsiniz. Yıllık fazla çalışma en fazla **270 saattir** ve işçinin yazılı onayı gerekir (4857 sayılı İş Kanunu md. 41). TİS\'iniz daha yüksek bir oran öngörebilir.\n\nFazla mesainiz ödenmiyorsa:\n- Puantaj, giriş-çıkış kaydı, mesaj gibi kanıtları saklayın\n- Sendika temsilcinize bildirin\n- İşçilik alacakları için dava öncesi arabulucuya başvurmak zorunludur\n- Ücret alacaklarında zamanaşımı 5 yıldır\n\n'+UZMAN+GENEL,['Sorunumu bildirmek istiyorum','Maaşım ödenmiyor','Arabuluculuk nedir?']],
+['ucret',['maas','ucret odenm','ucretimi','maasim','gec yat','eksik yat','ucret alacag','bordro'],'Ücret en geç ayda bir ödenir. Ücreti ödeme gününden itibaren **20 gün içinde** mücbir bir neden olmadan ödenmeyen işçi, iş görmekten kaçınabilir. Bu durum tek başına işten çıkarma sebebi sayılamaz (4857 sayılı İş Kanunu md. 34). Ücretin hiç ödenmemesi ise işçiye haklı nedenle fesih imkânı da verir (md. 24).\n\nYapabilecekleriniz:\n- Bordro ve banka dökümlerinizi saklayın\n- Sendika temsilcinize bildirin\n- ALO 170 hattından bilgi alabilirsiniz\n\n'+UZMAN+GENEL,['Sorunumu bildirmek istiyorum','Kıdem tazminatı nedir?','Fazla mesai ücretim ödenmiyor']],
+['izin',['yillik izin','izin hakki','kac gun izin','izin vermiyor','izin gun','senelik izin'],'Yıllık ücretli izin için en az **1 yıl** çalışmış olmanız gerekir. Süreler kıdeme göre:\n- 1 ile 5 yıl arası: **14 gün**\n- 5 yıldan fazla, 15 yıldan az: **20 gün**\n- 15 yıl ve fazlası: **26 gün**\n18 yaş ve altı ile 50 yaş ve üstü çalışanlar en az 20 gün izin alır (4857 sayılı İş Kanunu md. 53). TİS\'iniz daha fazla gün verebilir.\n\nYıllık izin hakkından vazgeçilemez. Kullanılmayan izinler iş sözleşmesi sona erdiğinde ücret olarak ödenir.'+GENEL,['Bayram çalışmasında ücret','Toplu iş sözleşmemdeki haklar']],
+['bayram',['bayram','resmi tatil','genel tatil','ulusal bayram','tatil gunu calis','hafta tatili','pazar calis'],'Ulusal bayram ve genel tatil günlerinde çalışırsanız, o günün ücretine ek olarak **bir günlük ilave ücret** ödenir (4857 sayılı İş Kanunu md. 47). Yani o gün için toplamda iki günlük ücret almanız gerekir.\n\nHaftada en az **24 saat kesintisiz hafta tatili** hakkınız vardır (md. 46). TİS\'iniz bu konularda daha yüksek ödemeler öngörebilir.'+GENEL,['Fazla mesai ücreti','Toplu iş sözleşmemdeki haklar']],
+['gece',['gece vardiya','gece calis','gece mesai','vardiya'],'Gece çalışması saat 20.00 ile 06.00 arasıdır. Gece çalışması **7,5 saati geçemez** (4857 sayılı İş Kanunu md. 69). Gece vardiyasında çalışanlar işe başlamadan önce ve düzenli aralıklarla ücretsiz sağlık kontrolünden geçirilmelidir. Vardiyalı işlerde işçi, gece ve gündüz vardiyalarında en fazla bir hafta dönüşümlü çalıştırılmalıdır.\n\nGece çalışmasına özel ek ücret kanunda yoktur. Bu hak TİS\'inizde düzenlenmiş olabilir, sendika temsilcinize sorabilirsiniz.'+GENEL,['Toplu iş sözleşmemdeki haklar','Fazla mesai ücreti']],
+['kidem',['kidem tazminat','kidem','tazminat hakki','emeklilik tazminat'],'Kıdem tazminatı için aynı işverende en az **1 yıl** çalışmış olmanız gerekir. Her tam çalışma yılı için **30 günlük brüt ücret** tutarında ödenir. Hesaplamada yol, yemek gibi düzenli yan ödemeler de dikkate alınır ve devletin belirlediği tavan uygulanır.\n\nGenellikle şu durumlarda hak kazanılır:\n- İşveren haklı bir neden olmadan işten çıkarırsa\n- İşçi haklı nedenle (ör. ücret ödenmemesi) ayrılırsa\n- Askerlik, emeklilik ya da evlilik (kadın çalışan, 1 yıl içinde) nedeniyle ayrılırsa\nKendi isteğinizle istifa ederseniz kural olarak kıdem tazminatı alamazsınız.\n\n'+UZMAN+GENEL,['İhbar tazminatı nedir?','İşten çıkarıldım, ne yapmalıyım?','Arabuluculuk nedir?']],
+['ihbar',['ihbar','bildirim suresi','onel'],'İş sözleşmesini sona erdiren taraf, karşı tarafa önceden bildirim yapmak zorundadır. Süreler kıdeme göre:\n- 6 aydan az: **2 hafta**\n- 6 ay ile 1,5 yıl: **4 hafta**\n- 1,5 ile 3 yıl: **6 hafta**\n- 3 yıldan fazla: **8 hafta**\nBu sürelere uyulmazsa, süreye karşılık gelen ücret **ihbar tazminatı** olarak ödenir (4857 sayılı İş Kanunu md. 17).'+GENEL,['Kıdem tazminatı nedir?','İşten çıkarıldım, ne yapmalıyım?']],
+['iade',['ise iade','isten cikar','kovuldum','cikarildim','fesih','tazminatsiz cikar','isimden oldum'],'İşten çıkarıldıysanız önce sakin olun ve süreyi kaçırmayın.\n\n**İşe iade:** 30 veya daha fazla işçi çalışan bir iş yerinde en az 6 aylık kıdeminiz varsa ve geçerli bir neden gösterilmeden çıkarıldıysanız, fesih bildiriminden itibaren **1 ay içinde arabulucuya** başvurmalısınız (4857 sayılı İş Kanunu md. 18 ve 20).\n\nŞunları yapın:\n- Fesih yazısını ve bordrolarınızı saklayın\n- Size imzalatılmak istenen belgeleri okumadan imzalamayın\n- Hemen sendika temsilcinize haber verin\n\nSendika üyeliği nedeniyle çıkarıldığınızı düşünüyorsanız bunu mutlaka belirtin, ayrı bir tazminat hakkı doğabilir.\n\n'+UZMAN+GENEL,['Kıdem tazminatı nedir?','Sendikal ayrımcılık','Sorunumu bildirmek istiyorum']],
+['arabulucu',['arabulucu','dava','mahkeme','hukuki basvuru','avukat'],'İşçilik alacakları (ücret, fazla mesai, kıdem ve ihbar tazminatı) ve işe iade taleplerinde dava açmadan önce **arabulucuya başvurmak zorunludur**. Başvuru, adliyelerdeki arabuluculuk bürolarına yapılır ve işçi için ücretsizdir. Anlaşma olmazsa dava yolu açılır.\n\nİHEUS bir mahkeme ya da avukat değildir. Hukuki süreçlerde sendikanızın hukuk birimi size destek olabilir.'+GENEL,['Sorunumu bildirmek istiyorum','İşten çıkarıldım, ne yapmalıyım?']],
+['acil',['kaza','yaralan','yangin','zehirlen','patlama','yaralandi','is kazasi','bayildi','acil','kaptir','parmag','parmak','dustu','sikisti','elini kes','kolunu'],'**Acil bir durum varsa hemen 112 Acil Çağrı\'yı arayın.** Önce kendi ve çevrenizdeki kişilerin güvenliğini sağlayın.\n\nİş kazasından sonra:\n- Kazayı amirinize ve iş güvenliği uzmanına bildirin\n- İşveren kazayı **3 iş günü içinde SGK\'ya** bildirmek zorundadır\n- Hastane kayıtlarınızı ve tanık bilgilerini saklayın\n- Sendika temsilcinize haber verin\n\nDurum sakinleştiğinde buradan başvuru oluşturabilirsiniz.',['Sorunumu bildirmek istiyorum','Tehlikeli ortamda çalışmak zorunda mıyım?']],
+['kkd',['koruyucu','ekipman','kkd','eldiven','baret','maske','kulaklik','gozluk','is ayakkabi','kask'],'Kişisel koruyucu donanımlar (baret, eldiven, maske, kulaklık, gözlük, iş ayakkabısı) işveren tarafından **ücretsiz** verilmek zorundadır. Bu donanımların bedeli işçiden alınamaz (6331 sayılı İSG Kanunu md. 4 ve KKD Yönetmeliği).\n\nEkipman verilmiyorsa:\n- Durumu iş güvenliği uzmanına ve iş yeri hekimine bildirin\n- Sendika temsilcinize haber verin\n- ALO 170 hattından Çalışma ve Sosyal Güvenlik Bakanlığına şikâyet edebilirsiniz\n- Buradan **anonim** başvuru da oluşturabilirsiniz\n\nCiddi ve yakın bir tehlike varsa çalışmaktan kaçınma hakkınız olabilir.',['Tehlikeli ortamda çalışmak zorunda mıyım?','Sorunumu bildirmek istiyorum','Başvurumu işveren görür mü?']],
+['kacinma',['calismaktan kacin','tehlikeli','calismak zorunda','risk','guvensiz','makine korumasi','ramak kala','is guvenligi','isg'],'**Ciddi ve yakın bir tehlike** ile karşılaşırsanız iş sağlığı ve güvenliği kuruluna ya da işverene başvurarak durumun tespit edilmesini isteyebilirsiniz. Tehlike giderilene kadar **çalışmaktan kaçınabilirsiniz**. Bu sürede ücretiniz ve diğer haklarınız saklıdır (6331 sayılı İSG Kanunu md. 13). Tehlike kaçınılmaz ise iş yerini terk edebilirsiniz.\n\nRamak kala olayları (kazaya çok yaklaşılan durumlar) bildirmek kazaları önler. Bu olayları da buradan kaydedebilirsiniz.\n\nAcil tehlike varsa önce **112**\'yi arayın.'+GENEL,['Koruyucu ekipman verilmiyor','Sorunumu bildirmek istiyorum']],
+['mobbing',['mobbing','baski','yildir','dislan','tehdit','hakaret','psikolojik','taciz','bagir','asagila'],'Sistematik baskı, aşağılama, dışlama ve yıldırma davranışları **mobbingdir**. İşveren, çalışanın kişiliğini korumak ve psikolojik tacize uğramasını önlemek zorundadır (6098 sayılı Türk Borçlar Kanunu md. 417).\n\nYapabilecekleriniz:\n- Olayları tarih, yer ve tanıklarıyla not edin\n- Mesaj, e-posta gibi kanıtları saklayın\n- Sendika temsilcinize anlatın\n- ALO 170 hattına başvurabilirsiniz\n- Buradan **anonim** başvuru oluşturabilirsiniz\n\nYalnız değilsiniz. Baskı ağır ise haklı nedenle fesih ve tazminat hakları doğabilir.\n\n'+UZMAN+GENEL,['Sorunumu bildirmek istiyorum','Başvurumu işveren görür mü?','Ayrımcılık']],
+['ayrim',['ayrimcilik','esit davran','cinsiyet','kadin oldugum','esit is','esit ucret','farkli davran'],'İşveren; dil, ırk, cinsiyet, siyasi düşünce, felsefi inanç, din ve benzeri sebeplerle ayrım yapamaz. Aynı veya eşit değerdeki iş için cinsiyet nedeniyle daha düşük ücret ödenemez (4857 sayılı İş Kanunu md. 5). Bu kurala aykırılıkta işçi **4 aya kadar ücreti** tutarında tazminat isteyebilir.\n\nYaşadığınız durumu kanıtlarıyla birlikte sendikanıza bildirebilirsiniz.\n\n'+UZMAN+GENEL,['Sendikal ayrımcılık','Mobbing','Sorunumu bildirmek istiyorum']],
+['sendikal',['sendikal ayrim','sendikaya uye oldugum','uye oldugum icin','sendika uyeligi nedeniyle','sendikali oldugum','bolum degis','yerimi degis','sendikadan istifa'],'Sendikaya üye olmanız ya da sendikal faaliyete katılmanız nedeniyle size farklı davranılamaz. İşe alma, görev dağılımı, ücret, ikramiye, terfi ve işten çıkarmada ayrım yapılamaz (6356 sayılı Sendikalar ve TİS Kanunu md. 25). Sendikadan istifaya zorlanamazsınız.\n\nSendikal nedenle işten çıkarılırsanız, diğer haklarınızdan ayrı olarak **en az 1 yıllık ücretiniz** tutarında sendikal tazminat söz konusu olabilir.\n\nBu tür durumları hemen sendikanıza bildirin.\n\n'+UZMAN+GENEL,['Sorunumu bildirmek istiyorum','Başvurumu işveren görür mü?','İşten çıkarıldım, ne yapmalıyım?']],
+['uyelik',['sendikaya uye','uyelik','uye olmak','e-devlet','sendika uyesi','uyelikten ayril','temsilci','grev','sendikal izin','sendikal hak'],'Sendikal haklarınız:\n- Sendikaya üye olmak ve üyelikten ayrılmak tamamen sizin kararınızdır. Üyelik ve istifa **e-Devlet** üzerinden yapılır.\n- Sendika üyeliği için işverenden izin almanız gerekmez.\n- İş yeri sendika temsilcileri iş güvencesine sahiptir, haklı neden olmadan çıkarılamaz.\n- Grev ve toplu eylem hakları yasal prosedürlere bağlıdır.\n\nÖz Ağaç-İş Sendikası\'na üyelik ve temsilci bilgisi için şubenizle iletişime geçebilirsiniz.'+GENEL,['Sendikal ayrımcılık','Toplu iş sözleşmemdeki haklar']],
+['meslek',['meslek hastalig','toz','gurultu','titresim','kimyasal','solvent','vernik','tutkal','nefes','oksur','isitme'],'Ağaç, kâğıt ve mobilya sektöründe ahşap tozu, gürültü, titreşim ile tutkal, vernik ve boya kimyasalları önemli risklerdir.\n\nHaklarınız:\n- İşveren bu riskleri ölçmek, azaltmak ve sizi bilgilendirmek zorundadır\n- Düzenli ve ücretsiz sağlık gözetimi yapılmalıdır\n- Uygun koruyucu donanım ücretsiz verilmelidir\n- Meslek hastalığı şüphesinde işveren SGK\'ya bildirim yapmalıdır\n\nSağlık şikâyetiniz varsa **iş yeri hekiminize ve bir sağlık kuruluşuna** başvurun. İHEUS teşhis veya tedavi önermez.\n\nRiskli çalışma koşullarını buradan bildirebilirsiniz.',['Koruyucu ekipman verilmiyor','Sorunumu bildirmek istiyorum']],
+['cevre',['cevre','kirlilik','atik','sicak','iklim','havalandirma','su kirli','koku','duman'],'Sağlıklı bir çevrede çalışmak da işçi hakkıdır. İHEUS şu konuları kapsar:\n- İş yerinde hava, su ve toprak kirliliği\n- Zararlı kimyasallar ve atık yönetimi\n- Aşırı sıcak ve iklim kaynaklı çalışma riskleri\n- Yetersiz havalandırma\n\nAşırı sıcakta işveren dinlenme molası, gölge alan, içme suyu ve uygun çalışma saatleri gibi önlemleri almalıdır.\n\nÇevresel riskleri buradan bildirebilirsiniz. Bu bildirimler, sorunların erken tespit edilmesine de yardımcı olur.',['Sorunumu bildirmek istiyorum','Meslek hastalıkları']],
+['mesleki',['mesleki egitim','yeterlilik belge','myk','gorev tanim','gorev degis','is degis','terfi','egitim hakki'],'Mesleki haklarınız:\n- Tehlikeli işlerde **mesleki yeterlilik belgesi** gerekebilir. Belge masrafları için devlet desteği olabilir.\n- İSG eğitimleri çalışma saatleri içinde ve ücretsiz verilir.\n- İşveren çalışma koşullarında esaslı bir değişikliği ancak **yazılı bildirim** ile yapabilir. Bu değişikliği **6 iş günü** içinde yazılı kabul etmezseniz sizi bağlamaz (4857 sayılı İş Kanunu md. 22).\n\nGörev değişikliği sendikal nedene dayanıyorsa bunu mutlaka bildirin.'+GENEL,['Sendikal ayrımcılık','Sorunumu bildirmek istiyorum']],
+['gizlilik',['isveren gorur','isveren ogren','gizli','anonim','kimligim','kimse bilmesin','kisisel veri','kvkk','guvenli mi'],'Başvurunuz güvendedir.\n- **İşveren**, açık izniniz ya da hukuki bir dayanak olmadan başvurunuzun içeriğini ve kimliğinizi göremez.\n- İsterseniz **anonim** başvuru yapabilirsiniz. Bu durumda size geri dönüş yapılması sınırlı olabilir.\n- Her sendikanın verisi ayrıdır, bir sendika başka bir sendikanın verilerine erişemez.\n- Veriler Kişisel Verilerin Korunması Kanunu\'na (KVKK) uygun şekilde saklanır.\n- Başvurunuzu yapay zekâ değil, sendikanın yetkili personeli değerlendirir.',['Sorunumu bildirmek istiyorum','Başvuru süreci nasıl işler?']],
+['surec',['surec nasil','basvuru nasil','ne olacak','kim degerlendir','nasil isliyor'],'Başvuru süreci şöyle işler:\n1. Sorununuzun konusunu seçersiniz\n2. Yaşadığınız olayı açıklarsınız\n3. Size bir **takip numarası** verilir\n4. Başvurunuz ilgili sendika birimine yönlendirilir\n5. Sendika uzmanı başvurunuzu inceler\n6. Gerekirse sizinle iletişime geçilir\n7. Başvurunun durumunu takip numarasıyla görebilirsiniz\n\nYapay zekâ başvurular hakkında karar vermez. Değerlendirmeyi sendikanın yetkili personeli yapar.',['Sorunumu bildirmek istiyorum','Başvurumu işveren görür mü?']],
+['nedir',['iheus nedir','bu sistem','bu uygulama','ne ise yarar','kim yapti','oz agac'],'İHEUS, **İşçi Hakları Erken Uyarı ve Önleme Sistemi**\'dir. Yapay zekâ destekli bu platformda:\n- Haklarınızı sade bir dille öğrenebilir\n- Toplu iş sözleşmenizi sorgulayabilir\n- Sorununuzu güvenle bildirebilir\n- Başvurunuzu takip edebilirsiniz\n\nİlk uygulama **Öz Ağaç-İş Sendikası** öncülüğünde ağaç, kâğıt ve mobilya sektörlerinde başlıyor. İleride diğer sendikaların da katılması hedefleniyor.\n\nİHEUS bir mahkeme, avukat ya da kamu kurumu değildir. Amacı sizi doğru bilgiye ve doğru başvuru yoluna ulaştırmaktır.',['Başvurumu işveren görür mü?','Haklarımı öğrenmek istiyorum']],
+['rehber',['bilgi ve rehber','rehber','telefon','alo 170','nereye basvur','iletisim','numara'],'Faydalı numaralar ve başvuru yerleri:\n- **112**: Acil Çağrı\n- **ALO 170**: Çalışma ve Sosyal Güvenlik İletişim Merkezi (iş hukuku, SGK, şikâyet)\n- **CİMER**: Cumhurbaşkanlığı İletişim Merkezi\n- **Arabuluculuk bürosu**: İşçilik alacakları için adliyelerde\n- **e-Devlet**: Sendika üyeliği, SGK hizmet dökümü\n- **Öz Ağaç-İş Sendikası**: Şubeniz ve iş yeri temsilciniz\n\nRehber konuları: işçi hakları, iş sağlığı ve güvenliği, çevre hakları ve sendikal haklar. Bir konu seçerek devam edebilirsiniz.',['İş sağlığı ve güvenliği','Sendikal haklarım','Çevre riskleri']],
+['sgk',['sgk','sigorta','prim','emeklilik','hizmet dokum','sigortasiz','kayit disi','bildirilmiyor','eksik gun','sigortam eksik','sigortam dusuk','eksik prim','sigortam yat'],'Sigortanızın doğru yatırılıp yatırılmadığını **e-Devlet** üzerinden "SGK Tescil ve Hizmet Dökümü" ekranından kontrol edebilirsiniz. Eksik gün ya da düşük ücretle bildirim fark ederseniz:\n- Bordrolarınızı saklayın\n- SGK\'ya ya da ALO 170 hattına başvurabilirsiniz\n- Hizmet tespiti için zamanaşımı süreleri vardır, gecikmeyin\n\n'+UZMAN+GENEL,['Maaşım ödenmiyor','Sorunumu bildirmek istiyorum']],
+['selam',['merhaba','selam','gunaydin','iyi gunler','iyi aksamlar','slm'],'Merhaba, size nasıl yardımcı olabilirim? Sorunuzu yazabilir ya da menüden bir seçim yapabilirsiniz.',null],
+['tesekkur',['tesekkur','sagol','eyvallah','sag ol'],'Rica ederim. Başka bir sorunuz olursa buradayım. Hak aramada yalnız değilsiniz.',null],
+];
+
+const KONULAR=['Ücret / fazla mesai','İş sağlığı ve güvenliği','Mobbing / ayrımcılık','Sendikal ayrımcılık','TİS\'e aykırı uygulama','Meslek hastalığı / sağlık','Çevresel risk','Diğer'];
+const MENU=[['1','Haklarımı öğrenmek','menu1'],['2','Toplu iş sözleşmem','tis'],['3','Sorunumu bildirmek','@basvuru'],['4','Başvurumu takip etmek','@takip'],['5','Bilgi ve rehberler','rehber']];
+
+const log=document.getElementById('log'),q=document.getElementById('q'),f=document.getElementById('f');
+const store={get(){try{return JSON.parse(localStorage.getItem('iheus_basvuru')||'[]')}catch(e){return[]}},set(v){try{localStorage.setItem('iheus_basvuru',JSON.stringify(v))}catch(e){}}};
+let flow=null;
+
+const norm=s=>s.toLocaleLowerCase('tr').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/â/g,'a').replace(/î/g,'i').replace(/û/g,'u').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|\n)_(.+?)_(?=\n|$)/g,'$1<em>$2</em>').replace(/(^|\n)- /g,'$1• ');
+const scroll=()=>{log.scrollTop=log.scrollHeight};
+
+function bubble(cls,text){const d=document.createElement('div');d.className='m '+cls;d.innerHTML=fmt(text);log.appendChild(d);scroll();return d}
+function options(list,cls='opts'){if(!list||!list.length)return;const o=document.createElement('div');o.className=cls;o.innerHTML=list.map(x=>Array.isArray(x)?`<button data-a="${esc(x[2])}"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></button>`:`<button data-t="${esc(x)}">${esc(x)}</button>`).join('');log.appendChild(o);scroll()}
+function say(text,opts,menuStyle){
+  const t=bubble('b typing','Yazıyor…');
+  setTimeout(()=>{t.classList.remove('typing');t.innerHTML=fmt(text);if(opts)options(opts,menuStyle?'menu':'opts');scroll()},Math.min(900,350+text.length*1.5));
+}
+function freeze(){log.querySelectorAll('.opts:not(.used),.menu:not(.used)').forEach(o=>o.classList.add('used'))}
+
+function welcome(){
+  log.innerHTML='';flow=null;
+  bubble('b','Merhaba, **İHEUS**\'a hoş geldiniz. Ben işçi hakları asistanınızım.\nSize nasıl yardımcı olabilirim? Bir numara seçebilir ya da sorunuzu kendi cümlelerinizle yazabilirsiniz.');
+  options(MENU,'menu');
+  options(['Fazla mesai ücretim ödenmiyor','Koruyucu ekipman verilmiyor','İş yerinde baskı görüyorum','Başvurumu işveren görür mü?']);
+}
+function showMenu(){say('Size başka nasıl yardımcı olabilirim?',MENU,true)}
+
+function match(text){
+  const n=' '+norm(text)+' ';let best=null,score=0,ranks=[];
+  for(const k of KB){let s=0;for(const w of k[1]){if(n.includes(' '+w))s+=w.split(' ').length*2+1}if(s>0)ranks.push([s,k]);if(s>score){score=s;best=k}}
+  ranks.sort((a,b)=>b[0]-a[0]);
+  return{best,score,ranks};
+}
+
+function answer(id){const k=KB.find(x=>x[0]===id);if(k)say(k[2],k[3]||null)}
+
+function startBasvuru(){flow={step:'konu',d:{}};say('Sorununuzu bildirmenize yardımcı olacağım. Bilgileriniz gizli tutulur.\n\nÖnce sorununuzun **konusunu** seçin:',KONULAR)}
+function startTakip(){flow={step:'takip'};const all=store.get();say('Lütfen **takip numaranızı** yazın (örnek: IH-2026-12345).',all.slice(-3).reverse().map(x=>x.no))}
+
+function handleFlow(text){
+  const d=flow.d,n=norm(text);
+  if(['iptal','vazgec','ana menu','menu'].includes(n)){flow=null;say('İşlem iptal edildi.',MENU,true);return true}
+  if(flow.step==='konu'){d.konu=KONULAR.find(k=>norm(k)===n)||text;flow.step='aciklama';say('Teşekkürler. Şimdi yaşadığınız olayı **kısaca anlatın**. Ne oldu, ne zamandan beri sürüyor?\n\n_İptal etmek için "iptal" yazabilirsiniz._');return true}
+  if(flow.step==='aciklama'){if(text.length<10){say('Biraz daha ayrıntı yazar mısınız? Sendika uzmanının durumu anlaması için bu önemli.');return true}d.aciklama=text.slice(0,800);if(/kaza|yaralan|yangin|zehirlen/.test(n))say('**Acil bir durum varsa önce 112\'yi arayın.**');flow.step='isyeri';say('**İş yerinizin adını** yazın. Yazmak istemezseniz "Atla" seçin.',['Atla']);return true}
+  if(flow.step==='isyeri'){d.isyeri=n==='atla'?'':text.slice(0,120);flow.step='kimlik';say('Başvurunuz nasıl yapılsın?\n- **Kimlikli:** Sendika sizinle iletişime geçebilir\n- **Anonim:** Kimliğiniz paylaşılmaz, ancak size geri dönüş sınırlı olabilir\n\nİki durumda da işveren başvurunuzu göremez.',['Kimlikli','Anonim']);return true}
+  if(flow.step==='kimlik'){d.anonim=n.includes('anonim');if(!d.anonim&&!n.includes('kimlik')){say('Lütfen "Kimlikli" ya da "Anonim" seçin.',['Kimlikli','Anonim']);return true}
+    if(!d.anonim){flow.step='tel';say('Size ulaşabilmemiz için **adınızı ve telefon numaranızı** yazın.');return true}
+    flow.step='onay';ozet();return true}
+  if(flow.step==='tel'){d.iletisim=text.slice(0,120);flow.step='onay';ozet();return true}
+  if(flow.step==='onay'){if(n.startsWith('gonder')||n==='evet'){const no='IH-'+new Date().getFullYear()+'-'+String(Math.floor(10000+Math.random()*90000));const all=store.get();all.push({no,...d,t:Date.now()});store.set(all);flow=null;
+      say('Başvurunuz alındı.\n\nTakip numaranız: **'+no+'**\n\nBu numarayı not edin. Başvurunuz Öz Ağaç-İş Sendikası ilgili birimine iletilecek ve sendika uzmanı tarafından incelenecek. Durumunu **Başvurumu takip etmek** bölümünden görebilirsiniz.\n\n_Pilot sürümde başvurular yalnızca bu cihazda saklanır._',['Ana menü','Başvurumu takip etmek'])}
+    else{flow=null;say('Başvuru gönderilmedi.',MENU,true)}return true}
+  if(flow.step==='takip'){const no=text.trim().toUpperCase().replace(/\s/g,'');const r=store.get().find(x=>x.no===no);flow=null;
+    if(!r){say('Bu numarayla bir başvuru bulamadım. Numarayı kontrol edip tekrar deneyebilirsiniz.\n\n_Pilot sürümde başvurular yalnızca oluşturuldukları cihazda görülebilir._',['Başvurumu takip etmek','Ana menü']);return true}
+    const dk=(Date.now()-r.t)/60000,durum=dk<30?'Alındı, sendikaya yönlendirildi':dk<1440?'Sendika uzmanı tarafından inceleniyor':'İnceleme sürüyor, gerekirse sizinle iletişime geçilecek';
+    say('**'+r.no+'**\n- Konu: '+r.konu+'\n- Tarih: '+new Date(r.t).toLocaleString('tr-TR')+'\n- Başvuru türü: '+(r.anonim?'Anonim':'Kimlikli')+'\n- Durum: **'+durum+'**',['Ana menü']);return true}
+  return false;
+}
+function ozet(){const d=flow.d;say('Lütfen başvurunuzu kontrol edin:\n- Konu: **'+d.konu+'**\n- Açıklama: '+d.aciklama+'\n- İş yeri: '+(d.isyeri||'Belirtilmedi')+'\n- Tür: '+(d.anonim?'Anonim':'Kimlikli')+'\n\nGönderilsin mi?',['Gönder','Vazgeç'])}
+
+function ask(text,silent){
+  text=String(text).trim();if(!text)return;freeze();
+  if(!silent)bubble('u',text);
+  if(flow&&handleFlow(text))return;
+  const n=norm(text);
+  if(n==='ana menu'||n==='menu'||n==='0'){showMenu();return}
+  const num=MENU.find(m=>m[0]===n);if(num){route(num[2]);return}
+  if(/sorun.*bildir|sikayet|basvuru olustur|basvuru yap|bildirmek ist/.test(n)){startBasvuru();return}
+  if(/basvurumu? takip|takip et|basvurum ne|basvuru(mun)? durum|ih 20/.test(n)){if(/ih \d{4} \d+/.test(n)){flow={step:'takip'};handleFlow(text)}else startTakip();return}
+  const {best,score,ranks}=match(text);
+  if(best&&score>=2){answer(best[0]);return}
+  const sug=ranks.slice(0,3).map(r=>r[1][3]?r[1][3][0]:null).filter(Boolean);
+  say('Sorunuzu tam olarak anlayamadım. Biraz farklı kelimelerle yazabilir ya da aşağıdan bir konu seçebilirsiniz.\n\nSorunuz özel bir durumla ilgiliyse **Sorunumu bildirmek** seçeneğiyle sendika uzmanına iletebilirsiniz.',[...new Set([...sug,'Fazla mesai','Yıllık izin','İşten çıkarıldım','Mobbing','İş güvenliği','Sorunumu bildirmek istiyorum'])].slice(0,6));
+}
+function route(a){if(a==='@basvuru')startBasvuru();else if(a==='@takip')startTakip();else answer(a)}
+
+log.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('.used'))return;
+  if(b.dataset.a){freeze();bubble('u',b.querySelector('span').textContent);route(b.dataset.a)}
+  else if(b.dataset.t){const t=b.dataset.t;if(t==='Ana menü'){freeze();bubble('u',t);flow=null;showMenu()}else if(t==='Başvurumu takip etmek'&&!flow){freeze();bubble('u',t);startTakip()}else ask(t)}});
+document.getElementById('reset').onclick=welcome;
+f.addEventListener('submit',e=>{e.preventDefault();const v=q.value;q.value='';q.style.height='';ask(v)});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();f.requestSubmit()}});
+q.addEventListener('input',()=>{q.style.height='auto';q.style.height=Math.min(q.scrollHeight,120)+'px'});
+welcome();
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const inst=document.getElementById('inst'),instTxt=document.getElementById('instTxt'),instBtn=document.getElementById('instBtn');
+let dismissed=false;try{dismissed=localStorage.getItem('iheus_inst')==='1'}catch(e){}
+document.getElementById('instX').onclick=()=>{inst.classList.remove('on');try{localStorage.setItem('iheus_inst','1')}catch(e){}};
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+if(!standalone&&!dismissed&&ios){instTxt.textContent='Uygulama olarak kurmak için alttaki Paylaş düğmesine, sonra "Ana Ekrana Ekle"ye dokunun.';inst.classList.add('on')}
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(standalone||dismissed)return;instTxt.textContent='İHEUS\'u telefonunuza uygulama olarak kurun.';instBtn.hidden=false;inst.classList.add('on')});
+instBtn.onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;inst.classList.remove('on')};
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
